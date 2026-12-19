@@ -1,0 +1,123 @@
+{
+  "longitude": -119.72761009999999,
+  "input_id": "1d2a607e-c35e-4325-892e-7f009ef2ea9a",
+  "link": "https://www.google.com/maps/place/Renovate+Energy+Efficient+Solutions/data=!4m7!3m6!1s0x80945fdd0aba0c5b:0xb0cc8b34b117e4!8m2!3d36.7659995!4d-119.7276101!16s%2Fg%2F11h5mpz4sc!19sChIJWwy6Ct1flIAR5BexNIvMsAA?authuser=0&hl=en&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1",
+  "cid": "49764494157617124",
+  "title": "Renovate Energy Efficient Solutions",
+  "categories": [
+    "Window installation service",
+    "Contractor",
+    "Heating contractor",
+    "Solar energy equipment supplier"
+  ],
+  "category": "Window installation service",
+  "address": "4991 E McKinley Ave Ste 118, Fresno, CA 93727",
+  "open_hours": {
+    "Friday": [
+      "8 AM–8 PM"
+    ],
+    "Monday": [
+      "8 AM–8 PM"
+    ],
+    "Saturday": [
+      "Closed"
+    ],
+    "Sunday": [
+      "Closed"
+    ],
+    "Thursday": [
+      "8 AM–8 PM"
+    ],
+    "Tuesday": [
+      "8 AM–8 PM"
+    ],
+    "Wednesday": [
+      "8 AM–8 PM"
+    ]
+  },
+  "popular_times": {},
+  "web_site": "",
+  "phone": "(559) 455-8880",
+  "plus_code": "Q78C+9X Fresno, California",
+  "review_count": 1,
+  "review_rating": 5,
+  "reviews_per_rating": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 1
+  },
+  "latitude": 36.7659995,
+  "longtitude": -119.72761009999999,
+  "status": "",
+  "description": "",
+  "reviews_link": "",
+  "thumbnail": "https://lh3.googleusercontent.com/grass-cs/AL4_8Wg9wr3MKD9IpwHPLS2GFtTrKmWKHJPcfUMGFtUFr4Z8-Z0OOLU43_wus7AMD0E8OqYVZaw5G9eYPmZ8aPes-14X_l9rclLDywl-AQ0itizYylJxEBUgv6TF1c5sBYKT=w426-h240-k-no",
+  "timezone": "America/Los_Angeles",
+  "price_range": "",
+  "data_id": "0x80945fdd0aba0c5b:0xb0cc8b34b117e4",
+  "street_view_url": "",
+  "place_id": "ChIJWwy6Ct1flIAR5BexNIvMsAA",
+  "images": [],
+  "reservations": null,
+  "order_online": null,
+  "menu": {
+    "link": "",
+    "source": ""
+  },
+  "owner": {
+    "id": "115158779409298482851",
+    "name": "Renovate Energy Efficient Solutions (Owner)",
+    "link": "https://www.google.com/maps/contrib/115158779409298482851"
+  },
+  "complete_address": {
+    "borough": "McLane",
+    "street": "4991 E McKinley Ave Ste 118",
+    "city": "Fresno",
+    "postal_code": "93727",
+    "state": "California",
+    "country": "US"
+  },
+  "credit_cards_accepted": null,
+  "about": [
+    {
+      "id": "accessibility",
+      "name": "Accessibility",
+      "options": [
+        {
+          "name": "Wheelchair accessible parking lot",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "user_reviews": [
+    {
+      "Name": "Barbara Hamm",
+      "ProfilePicture": "https://lh3.googleusercontent.com/a/ACg8ocJT0CzcyeP7e0P9SshtuYeNEYa9mrlR-DepENKZR3dScdeYGg=s120-c-rp-mo-br100",
+      "Rating": 5,
+      "Description": "Efrain at Renovate came in and did my roofing. The job was affordable and got done fast. Call for a quote!",
+      "Images": null,
+      "When": "7 years ago",
+      "review_id": "ChdDSUhNMG9nS0VJQ0FnSUNNa19YX253RRAB",
+      "source": "Google",
+      "rating_scale": 5,
+      "rating_float": 5,
+      "author_url": "https://www.google.com/maps/contrib/114853040800636850317/reviews?hl=en-US",
+      "posted_at_unix_micros": 1575435028163953,
+      "updated_at_unix_micros": 1575435028163953,
+      "language": "en",
+      "translated_lang": "",
+      "text_original": "Efrain at Renovate came in and did my roofing. The job was affordable and got done fast. Call for a quote!",
+      "text_translated": "",
+      "reply_text_original": "Thank you Barbara for the excellent feedback. We appreciate your business and are excited to get such an amazing rating. Thank you.",
+      "reply_language": "en",
+      "reply_posted_at_unix_micros": 1575476265000000,
+      "reply_updated_at_unix_micros": 1575572461000000,
+      "published_at": "2019-12-04T04:50:28.163953Z"
+    }
+  ],
+  "user_reviews_extended": null,
+  "emails": null
+}
