@@ -1,113 +1,142 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+/**
+ * Renovate Energy Efficient Solutions - Landing Page
+ * Built with Nuxt 4, Tailwind CSS v4, and Nuxt UI
+ */
 
-definePageMeta({
-  colorMode: 'light'
+// 1. Data Fetching & Business Logic
+const { data: b } = await useFetch('/api/info.json', {
+  default: () => null,
+  transform: (data: any) => {
+    if (!data) return null
+    return data
+  }
 })
 
-const { data: live } = await useFetch('/api/info.json', {
-  default: () => null
+// 2. State & Refs
+const isMenuOpen = ref(false)
+const today = ref<string | null>(null)
+const contactStatus = ref<'idle' | 'sending' | 'success' | 'error'>('idle')
+const contactForm = reactive({
+  name: '',
+  email: '',
+  phone: '',
+  message: '',
+  website: '' // Honeypot
 })
 
-const fallbackData = {
-  longitude: -119.72761009999999,
-  input_id: "1d2a607e-c35e-4325-892e-7f009ef2ea9a",
-  link: "https://www.google.com/maps/place/Renovate+Energy+Efficient+Solutions/data=!4m7!3m6!1s0x80945fdd0aba0c5b:0xb0cc8b34b117e4!8m2!3d36.7659995!4d-119.7276101!16s%2Fg%2F11h5mpz4sc!19sChIJWwy6Ct1flIAR5BexNIvMsAA?authuser=0&hl=en&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1",
-  cid: "49764494157617124",
-  title: "Renovate Energy Efficient Solutions",
-  categories: [
-    "Window installation service",
-    "Contractor",
-    "Heating contractor",
-    "Solar energy equipment supplier"
-  ],
-  category: "Window installation service",
-  address: "4991 E McKinley Ave Ste 118, Fresno, CA 93727",
-  open_hours: {
-    Friday: ["8 AM–8 PM"],
-    Monday: ["8 AM–8 PM"],
-    Saturday: ["Closed"],
-    Sunday: ["Closed"],
-    Thursday: ["8 AM–8 PM"],
-    Tuesday: ["8 AM–8 PM"],
-    Wednesday: ["8 AM–8 PM"]
-  },
-  popular_times: {},
-  web_site: "",
-  phone: "(559) 455-8880",
-  plus_code: "Q78C+9X Fresno, California",
-  review_count: 1,
-  review_rating: 5,
-  reviews_per_rating: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 1 },
-  latitude: 36.7659995,
-  longtitude: -119.72761009999999,
-  status: "",
-  description: "",
-  reviews_link: "",
-  thumbnail: "https://lh3.googleusercontent.com/grass-cs/AL4_8Wg9wr3MKD9IpwHPLS2GFtTrKmWKHJPcfUMGFtUFr4Z8-Z0OOLU43_wus7AMD0E8OqYVZaw5G9eYPmZ8aPes-14X_l9rclLDywl-AQ0itizYylJxEBUgv6TF1c5sBYKT=w426-h240-k-no",
-  timezone: "America/Los_Angeles",
-  price_range: "",
-  data_id: "0x80945fdd0aba0c5b:0xb0cc8b34b117e4",
-  street_view_url: "",
-  place_id: "ChIJWwy6Ct1flIAR5BexNIvMsAA",
-  images: [],
-  reservations: null,
-  order_online: null,
-  menu: { link: "", source: "" },
-  owner: {
-    id: "115158779409298482851",
-    name: "Renovate Energy Efficient Solutions (Owner)",
-    link: "https://www.google.com/maps/contrib/115158779409298482851"
-  },
-  complete_address: {
-    borough: "McLane",
-    street: "4991 E McKinley Ave Ste 118",
-    city: "Fresno",
-    postal_code: "93727",
-    state: "California",
-    country: "US"
-  },
-  credit_cards_accepted: null,
-  about: [
-    {
-      id: "accessibility",
-      name: "Accessibility",
-      options: [{ name: "Wheelchair accessible parking lot", enabled: true }]
+onMounted(() => {
+  // Determine today's weekday based on business timezone if possible
+  const options: Intl.DateTimeFormatOptions = { weekday: 'long' }
+  if (b.value?.timezone) {
+    try {
+      today.value = new Intl.DateTimeFormat('en-US', { ...options, timeZone: b.value.timezone }).format(new Date())
+    } catch {
+      today.value = new Intl.DateTimeFormat('en-US', options).format(new Date())
     }
-  ],
-  user_reviews: [
-    {
-      Name: "Barbara Hamm",
-      ProfilePicture: "https://lh3.googleusercontent.com/a/ACg8ocJT0CzcyeP7e0P9SshtuYeNEYa9mrlR-DepENKZR3dScdeYGg=s120-c-rp-mo-br100",
-      Rating: 5,
-      Description: "Efrain at Renovate came in and did my roofing. The job was affordable and got done fast. Call for a quote!",
-      Images: null,
-      When: "7 years ago",
-      review_id: "ChdDSUhNMG9nS0VJQ0FnSUNNa19YX253RRAB",
-      source: "Google",
-      rating_scale: 5,
-      rating_float: 5,
-      author_url: "https://www.google.com/maps/contrib/114853040800636850317/reviews?hl=en-US",
-      published_at: "2019-12-04T04:50:28.163953Z"
-    }
-  ],
-  user_reviews_extended: null,
-  emails: null
+  } else {
+    today.value = new Intl.DateTimeFormat('en-US', options).format(new Date())
+  }
+})
+
+// 3. Computed Properties
+const businessName = computed(() => b.value?.title || 'Renovate Energy Efficient Solutions')
+const city = computed(() => b.value?.complete_address?.city || 'Fresno')
+const category = computed(() => b.value?.category || 'Window installation service')
+const phone = computed(() => b.value?.phone || '')
+const email = computed(() => b.value?.emails?.[0] || '')
+const address = computed(() => b.value?.address || '')
+
+const rating = computed(() => b.value?.review_rating || 0)
+const reviewCount = computed(() => b.value?.review_count || 0)
+
+const services = computed(() => {
+  const cats = Array.isArray(b.value?.categories) ? b.value.categories : []
+  return cats.map((c: string) => ({
+    name: c,
+    icon: c.toLowerCase().includes('solar') ? 'i-lucide-sun' : 
+          c.toLowerCase().includes('window') ? 'i-lucide-layout' :
+          c.toLowerCase().includes('heating') ? 'i-lucide-thermometer' : 'i-lucide-hammer'
+  }))
+})
+
+const googleMapsUrl = computed(() => {
+  const lat = b.value?.latitude
+  const lng = b.value?.longtitude || b.value?.longitude
+  if (lat && lng) return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
+  if (address.value) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address.value)}`
+  return null
+})
+
+const mapsIframeUrl = computed(() => {
+  const lat = b.value?.latitude
+  const lng = b.value?.longtitude || b.value?.longitude
+  if (lat && lng) {
+    return `https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d1000!2d${lng}!3d${lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sus!4v1`
+  }
+  return null
+})
+
+// 4. Methods
+const toggleMenu = () => {
+  isMenuOpen.value = !isMenuOpen.value
 }
 
-const b = computed(() => live.value || fallbackData)
+const closeMenu = () => {
+  isMenuOpen.value = false
+}
 
-useSeoMeta({
-  title: `${b.value?.title || 'Renovate Energy Efficient Solutions'} | ${b.value?.category || 'Window Installation Service'} in ${b.value?.complete_address?.city || 'Fresno'}`,
-  description: `${b.value?.title} provides professional ${b.value?.category?.toLowerCase()} and contracting services in ${b.value?.complete_address?.city || 'Fresno'}, California. Contact us for quotes and expert solutions.`,
-  ogTitle: `${b.value?.title} | Expert Contracting & Installation in ${b.value?.complete_address?.city || 'Fresno'}`,
-  ogDescription: `Professional ${b.value?.category} and energy efficient solutions in ${b.value?.complete_address?.city || 'Fresno'}. Rated ${b.value?.review_rating || 5}/5 stars.`,
-  ogType: 'website',
-  twitterCard: 'summary_large_image',
-  twitterTitle: `${b.value?.title}`,
-  twitterDescription: `Expert contracting and installation services in ${b.value?.complete_address?.city || 'Fresno'}.`
+const handleContact = () => {
+  if (contactForm.website) {
+    // Honeypot triggered
+    contactStatus.value = 'success'
+    return
+  }
+
+  if (!contactForm.name || !contactForm.email || !contactForm.message) return
+
+  contactStatus.value = 'sending'
+  
+  const recipient = email.value || 'info@renovateenergy.com'
+  const subject = encodeURIComponent(`Enquiry from ${contactForm.name} via Website`)
+  const body = encodeURIComponent(
+    `Name: ${contactForm.name}\n` +
+    `Email: ${contactForm.email}\n` +
+    `Phone: ${contactForm.phone || 'Not provided'}\n\n` +
+    `Message:\n${contactForm.message}`
+  )
+
+  const mailtoUrl = `mailto:${recipient}?subject=${subject}&body=${body}`
+  
+  // Open email client
+  window.location.href = mailtoUrl
+  
+  setTimeout(() => {
+    contactStatus.value = 'success'
+  }, 500)
+}
+
+// 5. SEO & Meta
+useHead({
+  htmlAttrs: {
+    lang: 'en',
+    class: 'scroll-smooth'
+  }
 })
 
+const seoTitle = `${businessName.value} | ${category.value} in ${city.value}`
+const seoDesc = `Professional energy-efficient home solutions in ${city.value}. Specializing in ${services.value.map(s => s.name).join(', ')}. Affordable and fast service.`
+
+useSeoMeta({
+  title: seoTitle,
+  description: seoDesc,
+  ogTitle: seoTitle,
+  ogDescription: seoDesc,
+  ogType: 'website',
+  twitterCard: 'summary_large_image'
+})
+
+// Mandatory OG Image Declarations
 defineOgImage(
   'BusinessInfo.takumi',
   {},
@@ -130,757 +159,583 @@ defineOgImage(
 
 useSchemaOrg([
   defineLocalBusiness({
-    name: b.value?.title,
-    image: b.value?.thumbnail || undefined,
-    telephone: b.value?.phone || undefined,
+    name: businessName.value,
     address: {
-      '@type': 'PostalAddress',
-      streetAddress: b.value?.complete_address?.street || '',
-      addressLocality: b.value?.complete_address?.city || '',
-      addressRegion: b.value?.complete_address?.state || '',
-      postalCode: b.value?.complete_address?.postal_code || '',
-      addressCountry: b.value?.complete_address?.country || 'US'
+      streetAddress: b.value?.complete_address?.street,
+      addressLocality: b.value?.complete_address?.city,
+      addressRegion: b.value?.complete_address?.state,
+      postalCode: b.value?.complete_address?.postal_code,
+      addressCountry: b.value?.complete_address?.country
     },
     geo: {
-      '@type': 'GeoCoordinates',
-      latitude: b.value?.latitude || 36.7659995,
-      longitude: b.value?.longitude || -119.7276101
+      latitude: b.value?.latitude,
+      longitude: b.value?.longtitude || b.value?.longitude
     },
-    openingHoursSpecification: [
-      {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        opens: '08:00',
-        closes: '20:00'
-      }
-    ],
-    priceRange: b.value?.price_range || '$$',
-    aggregateRating: b.value?.review_count ? {
-      '@type': 'AggregateRating',
-      ratingValue: b.value?.review_rating,
-      reviewCount: b.value?.review_count
-    } : undefined
+    telephone: phone.value,
+    image: b.value?.thumbnail,
+    openingHoursSpecification: Object.entries(b.value?.open_hours || {}).map(([day, hours]: [string, any]) => ({
+      dayOfWeek: day,
+      opens: Array.isArray(hours) && hours[0] ? hours[0].split('–')[0] : '08:00',
+      closes: Array.isArray(hours) && hours[0] ? hours[0].split('–')[1] : '20:00'
+    }))
   })
 ])
 
-const mobileMenuOpen = ref(false)
-const todayName = ref('')
-
-onMounted(() => {
-  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-  todayName.value = days[new Date().getDay()]
-})
-
-const formName = ref('')
-const formEmail = ref('')
-const formPhone = ref('')
-const formMessage = ref('')
-const formWebsite = ref('') // honeypot
-const formStatus = ref<'idle' | 'success'>('idle')
-
-function handleFormSubmit() {
-  if (formWebsite.value) {
-    formStatus.value = 'success'
-    return
-  }
-  if (!formName.value.trim() || !formEmail.value.trim() || !formMessage.value.trim()) {
-    return
-  }
-  const recipient = (Array.isArray(b.value?.emails) && b.value.emails[0]) ? b.value.emails[0] : 'info@renovateenergysolutions.local'
-  const subject = encodeURIComponent(`Enquiry from ${formName.value.trim()} via the website`)
-  const body = encodeURIComponent(`Name: ${formName.value.trim()}\nEmail: ${formEmail.value.trim()}\nPhone: ${formPhone.value.trim()}\n\nMessage:\n${formMessage.value.trim()}`)
-  
-  window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`
-  formStatus.value = 'success'
-}
-
-const cleanCategories = computed(() => {
-  return Array.isArray(b.value?.categories) ? b.value.categories.filter(Boolean) : [b.value?.category].filter(Boolean)
-})
-
-const cleanReviews = computed(() => {
-  const list = Array.isArray(b.value?.user_reviews) ? b.value.user_reviews : []
-  return list.filter(r => r?.Description || r?.text_original || r?.text_translated)
-})
-
-const mapEmbedUrl = computed(() => {
-  const lat = b.value?.latitude
-  const lon = b.value?.longitude || b.value?.longtitude
-  if (lat && lon) {
-    return `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`
-  }
-  const addr = encodeURIComponent(b.value?.address || '')
-  if (addr) {
-    return `https://maps.google.com/maps?q=${addr}&z=15&output=embed`
-  }
-  return ''
+definePageMeta({
+  colorMode: 'light'
 })
 </script>
 
 <template>
-  <div class="min-h-dvh bg-white text-neutral-900 font-sans selection:bg-sky-100 selection:text-sky-900" style="--brand: #0284c7; --brand-dark: #0369a1; --brand-soft: #f0f9ff; --brand-ink: #0369a1;">
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-white focus:text-neutral-900">
-      Skip to content
-    </a>
-
+  <div class="min-h-screen bg-white text-slate-900 font-sans selection:bg-(--brand-soft) selection:text-(--brand-ink)"
+       style="--brand: #059669; --brand-dark: #047857; --brand-soft: #ecfdf5; --brand-ink: #064e3b;">
+    
     <!-- Header -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-neutral-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        <a href="#" class="font-bold text-lg sm:text-xl tracking-tight text-neutral-900 flex items-center gap-2">
-          <span class="w-8 h-8 rounded-lg bg-(--brand) text-white flex items-center justify-center font-black text-sm">R</span>
-          <span class="truncate max-w-[240px] sm:max-w-md">{{ b?.title || 'Renovate Energy' }}</span>
-        </a>
-
-        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-600">
-          <a href="#about" class="hover:text-neutral-900 transition-colors">About</a>
-          <a href="#services" class="hover:text-neutral-900 transition-colors">Services</a>
-          <a href="#hours" class="hover:text-neutral-900 transition-colors">Hours</a>
-          <a href="#reviews" class="hover:text-neutral-900 transition-colors">Reviews</a>
-          <a href="#location" class="hover:text-neutral-900 transition-colors">Location</a>
-          <a href="#contact" class="hover:text-neutral-900 transition-colors">Contact</a>
-        </nav>
-
-        <div class="hidden md:flex items-center gap-4">
-          <template v-if="b?.phone">
-            <a :href="`tel:${b.phone}`" class="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 bg-neutral-100 hover:bg-neutral-200 px-4 py-2.5 rounded-lg transition-colors">
-              <UIcon name="i-lucide-phone" class="w-4 h-4 text-(--brand)" />
-              {{ b.phone }}
-            </a>
-          </template>
-          <a href="#contact" class="inline-flex items-center justify-center font-semibold text-sm bg-(--brand) hover:bg-(--brand-dark) text-white px-5 py-2.5 rounded-lg transition-colors shadow-xs">
-            Get a Quote
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+          <!-- Logo -->
+          <a href="#" class="flex items-center gap-2 group">
+            <div class="size-10 bg-(--brand) rounded-xl flex items-center justify-center text-white shadow-lg shadow-emerald-200/50">
+              <UIcon name="i-lucide-leaf" class="size-6" />
+            </div>
+            <span class="text-xl font-bold tracking-tight text-slate-900">{{ businessName }}</span>
           </a>
-        </div>
 
-        <button 
-          @click="mobileMenuOpen = !mobileMenuOpen" 
-          class="md:hidden p-2 rounded-lg text-neutral-700 hover:bg-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-(--brand)"
-          aria-label="Toggle menu"
-          :aria-expanded="mobileMenuOpen"
-          aria-controls="mobile-menu"
-        >
-          <UIcon :name="mobileMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="w-6 h-6" />
-        </button>
+          <!-- Desktop Nav -->
+          <nav class="hidden md:flex items-center gap-8">
+            <a href="#about" class="text-sm font-medium text-slate-600 hover:text-(--brand) transition-colors">About</a>
+            <a href="#services" class="text-sm font-medium text-slate-600 hover:text-(--brand) transition-colors">Services</a>
+            <a href="#reviews" class="text-sm font-medium text-slate-600 hover:text-(--brand) transition-colors">Reviews</a>
+            <a href="#contact" class="text-sm font-medium text-slate-600 hover:text-(--brand) transition-colors">Contact</a>
+            <UButton
+              v-if="phone"
+              :to="`tel:${phone.replace(/\D/g, '')}`"
+              color="primary"
+              variant="solid"
+              class="bg-(--brand) hover:bg-(--brand-dark) text-white font-semibold rounded-full px-6 py-2.5 transition-all shadow-md shadow-emerald-100"
+            >
+              Get a Quote
+            </UButton>
+          </nav>
+
+          <!-- Mobile Toggle -->
+          <button @click="toggleMenu" class="md:hidden p-2 text-slate-600" aria-label="Toggle menu" :aria-expanded="isMenuOpen">
+            <UIcon :name="isMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="size-7" />
+          </button>
+        </div>
       </div>
 
       <!-- Mobile Menu -->
-      <div v-if="mobileMenuOpen" id="mobile-menu" class="md:hidden border-b border-neutral-200 bg-white px-4 py-6 space-y-4">
-        <nav class="flex flex-col space-y-3 text-base font-medium text-neutral-700">
-          <a href="#about" @click="mobileMenuOpen = false" class="hover:text-(--brand) py-1">About</a>
-          <a href="#services" @click="mobileMenuOpen = false" class="hover:text-(--brand) py-1">Services</a>
-          <a href="#hours" @click="mobileMenuOpen = false" class="hover:text-(--brand) py-1">Hours</a>
-          <a href="#reviews" @click="mobileMenuOpen = false" class="hover:text-(--brand) py-1">Reviews</a>
-          <a href="#location" @click="mobileMenuOpen = false" class="hover:text-(--brand) py-1">Location</a>
-          <a href="#contact" @click="mobileMenuOpen = false" class="hover:text-(--brand) py-1">Contact</a>
-        </nav>
-        <div class="pt-4 border-t border-neutral-100 flex flex-col gap-3">
-          <template v-if="b?.phone">
-            <a :href="`tel:${b.phone}`" class="flex items-center justify-center gap-2 text-sm font-semibold text-neutral-900 bg-neutral-100 py-3 rounded-lg">
-              <UIcon name="i-lucide-phone" class="w-4 h-4 text-(--brand)" />
-              {{ b.phone }}
-            </a>
-          </template>
-          <a href="#contact" @click="mobileMenuOpen = false" class="flex items-center justify-center font-semibold text-sm bg-(--brand) text-white py-3 rounded-lg shadow-xs">
-            Get a Quote
-          </a>
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 -translate-y-4"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-4"
+      >
+        <div v-if="isMenuOpen" class="md:hidden bg-white border-b border-slate-100 absolute w-full shadow-xl">
+          <div class="px-4 py-6 space-y-4">
+            <a href="#about" @click="closeMenu" class="block text-lg font-medium text-slate-700">About</a>
+            <a href="#services" @click="closeMenu" class="block text-lg font-medium text-slate-700">Services</a>
+            <a href="#reviews" @click="closeMenu" class="block text-lg font-medium text-slate-700">Reviews</a>
+            <a href="#contact" @click="closeMenu" class="block text-lg font-medium text-slate-700">Contact</a>
+            <UButton
+              v-if="phone"
+              :to="`tel:${phone.replace(/\D/g, '')}`"
+              block
+              size="xl"
+              class="bg-(--brand) hover:bg-(--brand-dark) text-white font-semibold rounded-2xl"
+            >
+              Call Us Now
+            </UButton>
+          </div>
         </div>
-      </div>
+      </Transition>
     </header>
 
-    <main id="main-content">
+    <main>
       <!-- Hero Section -->
-      <section class="relative overflow-hidden bg-neutral-50 py-16 sm:py-24 lg:py-32 border-b border-neutral-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            <div class="lg:col-span-7 space-y-8">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-(--brand-soft) text-(--brand-ink) text-xs font-semibold tracking-wide uppercase">
-                <UIcon name="i-lucide-shield-check" class="w-4 h-4" />
-                {{ b?.category || 'Professional Contracting' }}
-              </div>
-
-              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-neutral-900 tracking-tight text-balance">
-                {{ b?.title }}
-              </h1>
-
-              <p class="text-lg sm:text-xl text-neutral-600 max-w-2xl text-pretty leading-relaxed">
-                Professional contracting, window installation, heating, and energy-efficient solutions serving <span class="font-medium text-neutral-900">{{ b?.complete_address?.city || 'Fresno' }}</span> and surrounding areas. Fast, affordable, and quality workmanship.
-              </p>
-
-              <div class="flex flex-wrap items-center gap-4 pt-2">
-                <a href="#contact" class="inline-flex items-center justify-center font-semibold text-base bg-(--brand) hover:bg-(--brand-dark) text-white px-8 py-4 rounded-xl transition-all shadow-sm">
-                  Request a Free Quote
-                </a>
-                <template v-if="b?.phone">
-                  <a :href="`tel:${b.phone}`" class="inline-flex items-center justify-center font-semibold text-base bg-white hover:bg-neutral-100 text-neutral-900 border border-neutral-300 px-6 py-4 rounded-xl transition-all">
-                    <UIcon name="i-lucide-phone-call" class="w-5 h-5 mr-2 text-(--brand)" />
-                    Call {{ b.phone }}
-                  </a>
-                </template>
-              </div>
-
-              <!-- Rating / Trust snippet -->
-              <div class="pt-6 border-t border-neutral-200 flex items-center gap-6 text-sm text-neutral-600">
-                <div v-if="b?.review_rating" class="flex items-center gap-1.5">
-                  <div class="flex text-amber-500">
-                    <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="w-4 h-4 fill-amber-500" />
-                  </div>
-                  <span class="font-bold text-neutral-900">{{ b.review_rating }}.0</span>
-                  <span v-if="b?.review_count">({{ b.review_count }} verified review)</span>
+      <section class="relative pt-16 pb-24 lg:pt-32 lg:pb-40 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="lg:grid lg:grid-cols-2 lg:gap-12 items-center">
+            <div class="mb-12 lg:mb-0 text-center lg:text-left">
+              <div v-if="rating" class="inline-flex items-center gap-2 px-3 py-1 bg-(--brand-soft) text-(--brand-ink) rounded-full text-sm font-semibold mb-6">
+                <div class="flex">
+                  <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="size-4 fill-emerald-600 text-emerald-600" />
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <UIcon name="i-lucide-map-pin" class="w-4 h-4 text-neutral-400" />
-                  <span>{{ b?.complete_address?.city }}, {{ b?.complete_address?.state }}</span>
+                <span>{{ rating }} Rating ({{ reviewCount }} reviews)</span>
+              </div>
+              
+              <h1 class="text-5xl lg:text-7xl font-extrabold text-slate-900 tracking-tight leading-[1.1] mb-6 text-balance">
+                Efficient Solutions for a <span class="text-(--brand)">Sustainable</span> Home.
+              </h1>
+              <p class="text-lg lg:text-xl text-slate-600 mb-10 text-pretty max-w-2xl mx-auto lg:mx-0">
+                Enhance your comfort and reduce energy bills with Fresno's premier experts in window installation, solar energy, and heating solutions.
+              </p>
+              
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                <UButton
+                  href="#contact"
+                  size="xl"
+                  class="w-full sm:w-auto bg-(--brand) hover:bg-(--brand-dark) text-white px-10 py-4 rounded-2xl text-lg font-bold shadow-lg shadow-emerald-200"
+                >
+                  Request a Free Quote
+                </UButton>
+                <UButton
+                  v-if="phone"
+                  :to="`tel:${phone.replace(/\D/g, '')}`"
+                  variant="outline"
+                  size="xl"
+                  class="w-full sm:w-auto border-slate-200 text-slate-700 hover:bg-slate-50 px-10 py-4 rounded-2xl text-lg font-bold"
+                >
+                  <UIcon name="i-lucide-phone" class="mr-2" />
+                  {{ phone }}
+                </UButton>
+              </div>
+
+              <!-- Quick Highlights -->
+              <div class="mt-12 grid grid-cols-3 gap-4 border-t border-slate-100 pt-8 max-w-lg mx-auto lg:mx-0">
+                <div>
+                  <div class="text-2xl font-bold text-slate-900">100%</div>
+                  <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Reliable</div>
+                </div>
+                <div>
+                  <div class="text-2xl font-bold text-slate-900">Local</div>
+                  <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Fresno Service</div>
+                </div>
+                <div>
+                  <div class="text-2xl font-bold text-slate-900">Fast</div>
+                  <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Installations</div>
                 </div>
               </div>
             </div>
 
-            <!-- Hero Image / Visual -->
-            <div class="lg:col-span-5">
-              <div class="relative rounded-2xl overflow-hidden shadow-2xl bg-neutral-900 aspect-4/3 ring-1 ring-neutral-900/10">
+            <!-- Hero Image -->
+            <div class="relative">
+              <div class="aspect-4/3 rounded-[2rem] overflow-hidden shadow-2xl relative group">
                 <img 
-                  v-if="b?.thumbnail" 
+                  v-if="b?.thumbnail"
                   :src="b.thumbnail" 
-                  :alt="b?.title || 'Business image'"
+                  :alt="businessName"
                   class="w-full h-full object-cover"
-                  loading="eager"
                   fetchpriority="high"
+                  loading="eager"
                   referrerpolicy="no-referrer"
-                  @error="$event.target.style.display = 'none'"
-                />
-                <div v-else class="w-full h-full flex flex-col items-center justify-center p-8 bg-neutral-900 text-neutral-300 text-center">
-                  <UIcon name="i-lucide-wrench" class="w-16 h-16 text-(--brand) mb-4" />
-                  <p class="font-semibold text-lg text-white">{{ b?.title }}</p>
-                  <p class="text-sm text-neutral-400 mt-1">Professional Energy Efficient Solutions</p>
-                </div>
-                <div class="absolute inset-0 bg-gradient-to-t from-neutral-950/60 via-transparent to-transparent"></div>
-                <div class="absolute bottom-4 left-4 right-4 text-white">
-                  <p class="text-xs font-medium uppercase tracking-wider text-sky-400">Licensed & Reliable</p>
-                  <p class="text-sm font-semibold truncate">{{ b?.address }}</p>
+                >
+                <img 
+                  v-else
+                  src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&q=80&w=1200"
+                  alt="Modern efficient home"
+                  class="w-full h-full object-cover"
+                  fetchpriority="high"
+                  loading="eager"
+                >
+                <!-- Decorative Badge -->
+                <div class="absolute bottom-6 left-6 bg-white/90 backdrop-blur p-4 rounded-2xl shadow-xl border border-white">
+                  <div class="flex items-center gap-3">
+                    <div class="size-10 rounded-full bg-emerald-100 flex items-center justify-center text-(--brand)">
+                      <UIcon name="i-lucide-check-circle-2" class="size-6" />
+                    </div>
+                    <div>
+                      <p class="text-sm font-bold text-slate-900 leading-tight">Energy Efficient</p>
+                      <p class="text-xs text-slate-500">Certified Contractors</p>
+                    </div>
+                  </div>
                 </div>
               </div>
+              <!-- Floating Shapes -->
+              <div class="absolute -top-6 -right-6 size-24 bg-emerald-50 rounded-full blur-3xl -z-10 animate-pulse"></div>
+              <div class="absolute -bottom-6 -left-6 size-32 bg-slate-100 rounded-full blur-3xl -z-10"></div>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Highlights Bar -->
-      <section class="border-b border-neutral-200 bg-white py-6">
+      <section class="bg-slate-50 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-neutral-100">
-            <div class="space-y-1 pt-4 md:pt-0">
-              <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Primary Service</p>
-              <p class="text-sm font-bold text-neutral-900 truncate px-2">{{ b?.category || 'Contractor' }}</p>
+          <div class="flex flex-wrap justify-center items-center gap-8 lg:gap-16">
+            <div v-if="address" class="flex items-center gap-3">
+              <UIcon name="i-lucide-map-pin" class="size-6 text-(--brand)" />
+              <span class="font-medium text-slate-600">{{ address }}</span>
             </div>
-            <div class="space-y-1 pt-4 md:pt-0">
-              <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Customer Rating</p>
-              <p class="text-sm font-bold text-neutral-900">
-                <template v-if="b?.review_rating">⭐️ {{ b.review_rating }} / 5.0</template>
-                <template v-else>Professional Standard</template>
-              </p>
+            <div v-if="phone" class="flex items-center gap-3">
+              <UIcon name="i-lucide-phone" class="size-6 text-(--brand)" />
+              <span class="font-medium text-slate-600">{{ phone }}</span>
             </div>
-            <div class="space-y-1 pt-4 md:pt-0">
-              <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Location</p>
-              <p class="text-sm font-bold text-neutral-900 truncate px-2">{{ b?.complete_address?.city || 'Fresno' }}, {{ b?.complete_address?.state || 'CA' }}</p>
+            <div v-if="b?.about?.[0]?.options?.[0]?.enabled" class="flex items-center gap-3">
+              <UIcon name="i-lucide-accessibility" class="size-6 text-(--brand)" />
+              <span class="font-medium text-slate-600">Wheelchair Accessible</span>
             </div>
-            <div class="space-y-1 pt-4 md:pt-0">
-              <p class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Accessibility</p>
-              <p class="text-sm font-bold text-neutral-900">Wheelchair Accessible Lot</p>
+            <div v-if="today" class="flex items-center gap-3">
+              <UIcon name="i-lucide-clock" class="size-6 text-(--brand)" />
+              <span class="font-medium text-slate-600">Open Today: {{ b?.open_hours?.[today]?.[0] || 'Check Hours' }}</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- About Section -->
-      <section id="about" class="py-20 sm:py-28 bg-white">
+      <!-- Services Section -->
+      <section id="services" class="py-24 bg-white scroll-mt-24">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div class="lg:col-span-6 space-y-6">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-neutral-100 text-neutral-700 text-xs font-semibold uppercase tracking-wider">
-                About Our Business
-              </div>
-              <h2 class="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight text-balance">
-                Dedicated to efficiency, quality, and affordable service.
-              </h2>
-              <p class="text-base sm:text-lg text-neutral-600 leading-relaxed text-pretty">
-                {{ b?.title }} specializes in comprehensive contracting, window installation, heating services, and solar energy equipment supply. Based in {{ b?.complete_address?.city || 'Fresno' }}, California, we deliver prompt, reliable workmanship tailored to residential and commercial properties.
-              </p>
-              <div class="space-y-3 pt-2">
-                <div class="flex items-start gap-3">
-                  <div class="w-6 h-6 rounded-full bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shrink-0 mt-0.5">
-                    <UIcon name="i-lucide-check" class="w-4 h-4" />
-                  </div>
-                  <p class="text-sm text-neutral-700 font-medium">Experienced professional contractors focused on durable outcomes.</p>
-                </div>
-                <div class="flex items-start gap-3">
-                  <div class="w-6 h-6 rounded-full bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shrink-0 mt-0.5">
-                    <UIcon name="i-lucide-check" class="w-4 h-4" />
-                  </div>
-                  <p class="text-sm text-neutral-700 font-medium">Fast turnarounds with transparent communication and fair pricing.</p>
-                </div>
-                <div class="flex items-start gap-3">
-                  <div class="w-6 h-6 rounded-full bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shrink-0 mt-0.5">
-                    <UIcon name="i-lucide-check" class="w-4 h-4" />
-                  </div>
-                  <p class="text-sm text-neutral-700 font-medium">Serving the McLane borough and greater Fresno area.</p>
-                </div>
-              </div>
-            </div>
-            <div class="lg:col-span-6">
-              <div class="bg-neutral-50 rounded-2xl p-8 border border-neutral-200 space-y-6">
-                <h3 class="text-xl font-bold text-neutral-900">Service Categories</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div v-for="cat in cleanCategories" :key="cat" class="bg-white p-4 rounded-xl border border-neutral-200 shadow-xs flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shrink-0">
-                      <UIcon name="i-lucide-wrench" class="w-5 h-5" />
-                    </div>
-                    <span class="font-semibold text-sm text-neutral-900">{{ cat }}</span>
-                  </div>
-                </div>
-                <div class="pt-4 border-t border-neutral-200 flex items-center justify-between">
-                  <div class="text-sm text-neutral-600">
-                    <span class="font-semibold text-neutral-900">Address:</span> {{ b?.address }}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Services / Offerings Section -->
-      <section id="services" class="py-20 sm:py-28 bg-neutral-50 border-y border-neutral-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center max-w-3xl mx-auto space-y-4 mb-16">
-            <span class="text-xs font-semibold uppercase tracking-wider text-(--brand-ink)">Expertise & Offerings</span>
-            <h2 class="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">Our Core Services</h2>
-            <p class="text-base sm:text-lg text-neutral-600">Professional contracting solutions designed for maximum energy efficiency and property value.</p>
+          <div class="text-center mb-16">
+            <h2 class="text-sm font-bold text-(--brand) uppercase tracking-widest mb-4">What We Do</h2>
+            <p class="text-4xl font-bold text-slate-900 mb-4 tracking-tight">Our Core Services</p>
+            <p class="text-lg text-slate-500 max-w-2xl mx-auto">
+              We provide comprehensive home efficiency upgrades designed to save you money and improve your living environment.
+            </p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div v-for="(cat, index) in cleanCategories" :key="cat" class="bg-white rounded-2xl p-8 border border-neutral-200 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-              <div class="space-y-4">
-                <div class="w-12 h-12 rounded-xl bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center font-bold text-lg">
-                  0{{ index + 1 }}
-                </div>
-                <h3 class="text-xl font-bold text-neutral-900">{{ cat }}</h3>
-                <p class="text-sm text-neutral-600 leading-relaxed">
-                  Professional {{ cat.toLowerCase() }} delivered with high standards of craftsmanship and reliable customer service in Fresno.
-                </p>
+            <div v-for="service in services" :key="service.name" class="p-8 rounded-3xl bg-white border border-slate-100 shadow-sm hover:shadow-xl transition-all hover:-translate-y-1 group">
+              <div class="size-14 rounded-2xl bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center mb-6 group-hover:bg-(--brand) group-hover:text-white transition-colors">
+                <UIcon :name="service.icon" class="size-8" />
               </div>
-              <div class="pt-6 mt-6 border-t border-neutral-100">
-                <a href="#contact" class="inline-flex items-center text-sm font-semibold text-(--brand-ink) hover:underline">
-                  Inquire about this service <UIcon name="i-lucide-arrow-right" class="w-4 h-4 ml-1" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Why Choose Us Section -->
-      <section class="py-20 sm:py-28 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div class="lg:col-span-5 space-y-6">
-              <span class="text-xs font-semibold uppercase tracking-wider text-(--brand-ink)">Why Choose Us</span>
-              <h2 class="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight text-balance">
-                Trusted by homeowners and property managers.
-              </h2>
-              <p class="text-base text-neutral-600 leading-relaxed text-pretty">
-                Based on verified customer feedback and professional experience, our projects are completed quickly and affordably.
+              <h3 class="text-xl font-bold text-slate-900 mb-3">{{ service.name }}</h3>
+              <p class="text-slate-600 text-sm leading-relaxed">
+                Expert solutions tailored to your home's unique energy needs. We ensure quality results with every installation.
               </p>
-              <div class="pt-4">
-                <a href="#contact" class="inline-flex items-center justify-center font-semibold text-sm bg-(--brand) hover:bg-(--brand-dark) text-white px-6 py-3.5 rounded-xl transition-colors shadow-xs">
-                  Get Started Today
-                </a>
-              </div>
-            </div>
-            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div class="bg-neutral-50 p-6 rounded-2xl border border-neutral-200 space-y-3">
-                <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center">
-                  <UIcon name="i-lucide-zap" class="w-5 h-5" />
-                </div>
-                <h3 class="font-bold text-neutral-900 text-lg">Fast Execution</h3>
-                <p class="text-sm text-neutral-600">Jobs completed efficiently without unnecessary delays, respecting your schedule.</p>
-              </div>
-              <div class="bg-neutral-50 p-6 rounded-2xl border border-neutral-200 space-y-3">
-                <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center">
-                  <UIcon name="i-lucide-badge-percent" class="w-5 h-5" />
-                </div>
-                <h3 class="font-bold text-neutral-900 text-lg">Affordable Pricing</h3>
-                <p class="text-sm text-neutral-600">Competitive rates for quality roofing, windows, and energy-efficient contracting.</p>
-              </div>
-              <div class="bg-neutral-50 p-6 rounded-2xl border border-neutral-200 space-y-3">
-                <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center">
-                  <UIcon name="i-lucide-star" class="w-5 h-5" />
-                </div>
-                <h3 class="font-bold text-neutral-900 text-lg">Top Rated Service</h3>
-                <p class="text-sm text-neutral-600">Backed by 5-star customer feedback highlighting excellent workmanship.</p>
-              </div>
-              <div class="bg-neutral-50 p-6 rounded-2xl border border-neutral-200 space-y-3">
-                <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center">
-                  <UIcon name="i-lucide-map-pin" class="w-5 h-5" />
-                </div>
-                <h3 class="font-bold text-neutral-900 text-lg">Local Fresno Experts</h3>
-                <p class="text-sm text-neutral-600">Proudly serving the local community with accessible, reliable support.</p>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Mid-page CTA Band -->
-      <section class="bg-(--brand) text-white py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-balance">
-            Ready to upgrade your property's energy efficiency?
-          </h2>
-          <p class="text-lg text-sky-100 max-w-2xl mx-auto text-pretty">
-            Contact us today for a professional consultation and quote for your next installation or contracting project.
+      <!-- About / Why Us Section -->
+      <section id="about" class="py-24 bg-slate-50 scroll-mt-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="lg:grid lg:grid-cols-2 lg:gap-20 items-center">
+            <div class="grid grid-cols-2 gap-4 mb-12 lg:mb-0">
+              <div class="space-y-4">
+                <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80&w=600" alt="Solar Installation" class="rounded-3xl shadow-lg aspect-square object-cover">
+                <div class="bg-(--brand) text-white p-6 rounded-3xl text-center">
+                  <div class="text-4xl font-bold mb-1">5.0</div>
+                  <div class="text-xs uppercase font-bold tracking-widest">Star Service</div>
+                </div>
+              </div>
+              <div class="space-y-4 pt-8">
+                <div class="bg-white p-6 rounded-3xl shadow-lg text-center">
+                  <div class="text-4xl font-bold text-slate-900 mb-1">Fast</div>
+                  <div class="text-xs uppercase font-bold text-slate-500 tracking-widest">Turnaround</div>
+                </div>
+                <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&q=80&w=600" alt="Energy Saving Windows" class="rounded-3xl shadow-lg aspect-[3/4] object-cover">
+              </div>
+            </div>
+
+            <div>
+              <h2 class="text-sm font-bold text-(--brand) uppercase tracking-widest mb-4">About Renovate</h2>
+              <h3 class="text-4xl font-bold text-slate-900 mb-8 tracking-tight">Your Partner in Home Energy Upgrades.</h3>
+              <p class="text-lg text-slate-600 mb-8 leading-relaxed">
+                Based in Fresno, <strong>Renovate Energy Efficient Solutions</strong> is dedicated to helping homeowners transform their residences into high-performance, energy-saving assets. Whether you're looking for window installations, solar power, or efficient heating, we bring expertise and dedication to every project.
+              </p>
+              
+              <ul class="space-y-6 mb-10">
+                <li class="flex items-start gap-4">
+                  <div class="size-6 bg-emerald-100 text-(--brand) rounded-full flex-shrink-0 flex items-center justify-center mt-1">
+                    <UIcon name="i-lucide-check" class="size-4" />
+                  </div>
+                  <div>
+                    <span class="font-bold text-slate-900 block mb-1">Affordable Quotes</span>
+                    <span class="text-slate-600 text-sm">We provide competitive pricing without compromising on material quality or craftsmanship.</span>
+                  </div>
+                </li>
+                <li class="flex items-start gap-4">
+                  <div class="size-6 bg-emerald-100 text-(--brand) rounded-full flex-shrink-0 flex items-center justify-center mt-1">
+                    <UIcon name="i-lucide-check" class="size-4" />
+                  </div>
+                  <div>
+                    <span class="font-bold text-slate-900 block mb-1">Skilled Contractors</span>
+                    <span class="text-slate-600 text-sm">Our team consists of professionals who understand the specific energy demands of the California climate.</span>
+                  </div>
+                </li>
+              </ul>
+
+              <UButton
+                href="#contact"
+                size="xl"
+                class="bg-(--brand) hover:bg-(--brand-dark) text-white px-8 py-3.5 rounded-2xl font-bold"
+              >
+                Learn More About Our Process
+              </UButton>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mid-Page CTA -->
+      <section class="py-20 bg-(--brand)">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+          <h2 class="text-3xl lg:text-5xl font-bold text-white mb-6 tracking-tight">Ready to Lower Your Energy Bills?</h2>
+          <p class="text-emerald-50 text-lg mb-10 text-pretty">
+            Join homeowners in Fresno who are saving hundreds annually. Get your free, no-obligation efficiency audit and quote today.
           </p>
-          <div class="pt-2 flex flex-wrap justify-center gap-4">
-            <a href="#contact" class="bg-white hover:bg-neutral-100 text-neutral-900 font-bold px-8 py-4 rounded-xl transition-colors shadow-sm">
-              Request a Quote
-            </a>
-            <template v-if="b?.phone">
-              <a :href="`tel:${b.phone}`" class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-8 py-4 rounded-xl transition-colors border border-sky-600">
-                Call {{ b.phone }}
-              </a>
-            </template>
+          <div class="flex flex-col sm:flex-row justify-center gap-4">
+            <UButton
+              href="#contact"
+              size="xl"
+              class="bg-white text-(--brand) hover:bg-emerald-50 px-10 py-4 rounded-2xl font-bold shadow-xl"
+            >
+              Get My Free Quote
+            </UButton>
+            <UButton
+              v-if="phone"
+              :to="`tel:${phone.replace(/\D/g, '')}`"
+              variant="outline"
+              size="xl"
+              class="border-white/40 text-white hover:bg-white/10 px-10 py-4 rounded-2xl font-bold"
+            >
+              Call Us: {{ phone }}
+            </UButton>
           </div>
         </div>
       </section>
 
       <!-- Reviews Section -->
-      <section id="reviews" class="py-20 sm:py-28 bg-white">
+      <section id="reviews" class="py-24 bg-white scroll-mt-24">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-            <div class="space-y-4">
-              <span class="text-xs font-semibold uppercase tracking-wider text-(--brand-ink)">Customer Feedback</span>
-              <h2 class="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">Selected Reviews</h2>
-              <p class="text-base text-neutral-600">Read what our clients say about our work.</p>
-            </div>
-            <div v-if="b?.review_rating" class="flex items-center gap-4 bg-neutral-50 border border-neutral-200 px-6 py-4 rounded-2xl">
-              <div class="text-3xl font-black text-neutral-900">{{ b.review_rating }}.0</div>
-              <div>
-                <div class="flex text-amber-500">
-                  <UIcon v-for="i in 5" :key="i" name="i-lucide-star" class="w-4 h-4 fill-amber-500" />
-                </div>
-                <p class="text-xs text-neutral-500 mt-0.5">Based on {{ b.review_count }} verified review</p>
-              </div>
-            </div>
+          <div class="text-center mb-16">
+            <h2 class="text-sm font-bold text-(--brand) uppercase tracking-widest mb-4">Testimonials</h2>
+            <p class="text-4xl font-bold text-slate-900 mb-4 tracking-tight">What Our Customers Say</p>
           </div>
 
-          <div v-if="cleanReviews.length > 0" class="grid grid-cols-1 md:grid-cols-1 gap-8 max-w-3xl mx-auto">
-            <div v-for="review in cleanReviews" :key="review.review_id" class="bg-neutral-50 border border-neutral-200 rounded-2xl p-8 space-y-6 shadow-xs">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-full bg-neutral-200 overflow-hidden flex items-center justify-center font-bold text-neutral-700">
-                    <img 
-                      v-if="review.ProfilePicture" 
-                      :src="review.ProfilePicture" 
-                      :alt="review.Name || 'Reviewer'" 
-                      class="w-full h-full object-cover"
-                      referrerpolicy="no-referrer"
-                      @error="$event.target.style.display = 'none'"
-                    />
-                    <span v-else>{{ (review.Name || 'A').charAt(0) }}</span>
-                  </div>
-                  <div>
-                    <h3 class="font-bold text-neutral-900 text-lg">{{ review.Name || 'Verified Customer' }}</h3>
-                    <p class="text-xs text-neutral-500">{{ review.When || 'Recent Review' }}</p>
-                  </div>
-                </div>
-                <div class="flex text-amber-500">
-                  <UIcon v-for="i in (review.Rating || 5)" :key="i" name="i-lucide-star" class="w-4 h-4 fill-amber-500" />
-                </div>
+          <div v-if="b?.user_reviews?.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-center">
+            <div 
+              v-for="review in b.user_reviews.slice(0, 6)" 
+              :key="review.review_id"
+              class="p-8 rounded-3xl bg-slate-50 border border-slate-100 flex flex-col"
+            >
+              <div class="flex gap-1 mb-4">
+                <UIcon 
+                  v-for="i in 5" 
+                  :key="i" 
+                  name="i-lucide-star" 
+                  class="size-5" 
+                  :class="i <= (review.rating_float || review.Rating) ? 'fill-emerald-500 text-emerald-500' : 'text-slate-300'"
+                />
               </div>
-              <p class="text-neutral-700 text-base leading-relaxed italic">
-                "{{ review.Description || review.text_original || review.text_translated }}"
+              <p class="text-slate-700 italic mb-8 flex-grow leading-relaxed">
+                "{{ review.text_original || review.Description }}"
               </p>
-              <div v-if="review.reply_text_original" class="bg-white p-4 rounded-xl border border-neutral-200 text-sm text-neutral-600 space-y-1">
-                <p class="font-semibold text-neutral-900 text-xs uppercase tracking-wider">Owner Response:</p>
-                <p>{{ review.reply_text_original }}</p>
+              <div class="flex items-center gap-4 border-t border-slate-200 pt-6">
+                <img 
+                  v-if="review.ProfilePicture"
+                  :src="review.ProfilePicture" 
+                  :alt="review.Name"
+                  class="size-12 rounded-full object-cover"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                >
+                <div v-else class="size-12 rounded-full bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center font-bold">
+                  {{ review.Name ? review.Name.charAt(0) : 'C' }}
+                </div>
+                <div>
+                  <p class="font-bold text-slate-900">{{ review.Name || 'Anonymous Customer' }}</p>
+                  <p class="text-xs text-slate-500 font-medium">{{ review.When || 'Recently' }}</p>
+                </div>
               </div>
             </div>
           </div>
-          <div v-else class="text-center py-12 text-neutral-500">
-            <p>No reviews available at the moment.</p>
+          <div v-else class="text-center p-12 bg-slate-50 rounded-3xl">
+            <p class="text-slate-500 italic">No reviews available yet. Be the first to tell us about your experience!</p>
           </div>
         </div>
       </section>
 
-      <!-- Opening Hours Section -->
-      <section id="hours" class="py-20 sm:py-28 bg-neutral-50 border-y border-neutral-200">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center max-w-2xl mx-auto space-y-4 mb-16">
-            <span class="text-xs font-semibold uppercase tracking-wider text-(--brand-ink)">Business Hours</span>
-            <h2 class="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">When We're Open</h2>
-            <p class="text-base text-neutral-600">Feel free to reach out during our operating hours.</p>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-neutral-200 overflow-hidden shadow-xs">
-            <div class="divide-y divide-neutral-200">
-              <div 
-                v-for="(times, day) in (b?.open_hours || {})" 
-                :key="day"
-                class="flex items-center justify-between px-6 py-4 text-sm sm:text-base"
-                :class="{ 'bg-sky-50/60 font-semibold text-(--brand-ink)': day === todayName }"
-              >
-                <span class="text-neutral-900 flex items-center gap-2">
-                  {{ day }}
-                  <span v-if="day === todayName" class="text-xs bg-(--brand) text-white px-2 py-0.5 rounded-full font-normal">Today</span>
-                </span>
-                <span class="text-neutral-600">
-                  <template v-if="Array.isArray(times) && times.length > 0">
-                    {{ times.join(', ') }}
-                  </template>
-                  <template v-else>
-                    Closed
-                  </template>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Location Section -->
-      <section id="location" class="py-20 sm:py-28 bg-white">
+      <!-- Business Info Section: Hours & Map -->
+      <section class="py-24 bg-slate-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div class="lg:col-span-5 space-y-6">
-              <span class="text-xs font-semibold uppercase tracking-wider text-(--brand-ink)">Our Location</span>
-              <h2 class="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">Visit Or Contact Us</h2>
-              <p class="text-base text-neutral-600 leading-relaxed">
-                Conveniently located in Fresno, California with wheelchair accessible parking. Drop by or get in touch for inquiries.
-              </p>
-              <div class="space-y-4 pt-2">
-                <div class="flex items-start gap-4">
-                  <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shrink-0">
-                    <UIcon name="i-lucide-map-pin" class="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 class="font-bold text-neutral-900">Address</h3>
-                    <p class="text-sm text-neutral-600">{{ b?.address }}</p>
+          <div class="lg:grid lg:grid-cols-12 lg:gap-12">
+            
+            <!-- Hours -->
+            <div class="lg:col-span-5 mb-12 lg:mb-0">
+              <div class="bg-white p-8 sm:p-10 rounded-3xl shadow-xl border border-slate-100">
+                <h3 class="text-2xl font-bold text-slate-900 mb-8 flex items-center gap-3">
+                  <UIcon name="i-lucide-clock" class="text-(--brand)" />
+                  Opening Hours
+                </h3>
+                <div class="space-y-4">
+                  <div 
+                    v-for="(hours, day) in b?.open_hours" 
+                    :key="day"
+                    class="flex justify-between items-center py-3 border-b border-slate-50 last:border-0"
+                    :class="{ 'text-(--brand) font-bold': day === today }"
+                  >
+                    <span class="text-slate-600" :class="{ 'text-(--brand)': day === today }">{{ day }}</span>
+                    <span class="text-slate-900" :class="{ 'text-(--brand)': day === today }">{{ hours?.[0] || 'Closed' }}</span>
                   </div>
                 </div>
-                <template v-if="b?.phone">
-                  <div class="flex items-start gap-4">
-                    <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shrink-0">
-                      <UIcon name="i-lucide-phone" class="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h3 class="font-bold text-neutral-900">Phone</h3>
-                      <a :href="`tel:${b.phone}`" class="text-sm text-(--brand-ink) hover:underline">{{ b.phone }}</a>
-                    </div>
-                  </div>
-                </template>
-                <div class="flex items-start gap-4">
-                  <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shrink-0">
-                    <UIcon name="i-lucide-clock" class="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 class="font-bold text-neutral-900">Timezone</h3>
-                    <p class="text-sm text-neutral-600">{{ b?.timezone || 'America/Los_Angeles' }}</p>
-                  </div>
+                
+                <div class="mt-10 p-6 bg-slate-50 rounded-2xl">
+                  <p class="text-sm font-semibold text-slate-900 mb-2">Visit Our Office</p>
+                  <p class="text-sm text-slate-600 leading-relaxed">{{ address }}</p>
+                  <UButton
+                    v-if="googleMapsUrl"
+                    :to="googleMapsUrl"
+                    target="_blank"
+                    variant="link"
+                    class="p-0 text-(--brand) mt-3 font-bold"
+                  >
+                    Get Directions <UIcon name="i-lucide-external-link" class="ml-1" />
+                  </UButton>
                 </div>
               </div>
             </div>
+
+            <!-- Map -->
             <div class="lg:col-span-7">
-              <div class="rounded-2xl overflow-hidden border border-neutral-200 shadow-lg h-[400px] bg-neutral-100">
+              <div class="bg-white p-4 rounded-3xl shadow-xl border border-slate-100 h-full min-h-[400px]">
                 <iframe
-                  v-if="mapEmbedUrl"
-                  :src="mapEmbedUrl"
-                  width="100%"
-                  height="100%"
+                  v-if="mapsIframeUrl"
+                  :src="mapsIframeUrl"
+                  class="w-full h-full rounded-2xl min-h-[400px]"
                   style="border:0;"
-                  allowfullscreen=""
+                  allowfullscreen
                   loading="lazy"
                   referrerpolicy="no-referrer-when-downgrade"
-                  title="Business Location Map"
                 ></iframe>
-                <div v-else class="w-full h-full flex items-center justify-center text-neutral-500">
-                  Map view unavailable
+                <div v-else class="h-full flex items-center justify-center bg-slate-50 rounded-2xl">
+                  <div class="text-center p-8">
+                    <UIcon name="i-lucide-map" class="size-12 text-slate-300 mb-4" />
+                    <p class="text-slate-500">Map view currently unavailable for this location.</p>
+                    <UButton v-if="address" :to="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`" target="_blank" variant="outline" class="mt-4">
+                      Open in Google Maps
+                    </UButton>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- FAQ Section -->
-      <section class="py-20 sm:py-28 bg-neutral-50 border-t border-neutral-200">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="text-center max-w-2xl mx-auto space-y-4 mb-16">
-            <span class="text-xs font-semibold uppercase tracking-wider text-(--brand-ink)">Got Questions?</span>
-            <h2 class="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">Frequently Asked Questions</h2>
-            <p class="text-base text-neutral-600">Quick answers about our services, hours, and location.</p>
-          </div>
-
-          <div class="space-y-4">
-            <details class="bg-white rounded-2xl border border-neutral-200 p-6 group shadow-xs">
-              <summary class="font-bold text-neutral-900 cursor-pointer flex items-center justify-between">
-                What services does Renovate Energy Efficient Solutions provide?
-                <UIcon name="i-lucide-chevron-down" class="w-5 h-5 text-neutral-500 transition-transform group-open:rotate-180" />
-              </summary>
-              <p class="mt-4 text-sm text-neutral-600 leading-relaxed">
-                We specialize in window installation service, general contracting, heating contractor work, and solar energy equipment supply in Fresno, California.
-              </p>
-            </details>
-
-            <details class="bg-white rounded-2xl border border-neutral-200 p-6 group shadow-xs">
-              <summary class="font-bold text-neutral-900 cursor-pointer flex items-center justify-between">
-                What are your operating hours?
-                <UIcon name="i-lucide-chevron-down" class="w-5 h-5 text-neutral-500 transition-transform group-open:rotate-180" />
-              </summary>
-              <p class="mt-4 text-sm text-neutral-600 leading-relaxed">
-                We are open Monday through Friday from 8:00 AM to 8:00 PM. We are closed on Saturdays and Sundays.
-              </p>
-            </details>
-
-            <details class="bg-white rounded-2xl border border-neutral-200 p-6 group shadow-xs">
-              <summary class="font-bold text-neutral-900 cursor-pointer flex items-center justify-between">
-                Where is your office located?
-                <UIcon name="i-lucide-chevron-down" class="w-5 h-5 text-neutral-500 transition-transform group-open:rotate-180" />
-              </summary>
-              <p class="mt-4 text-sm text-neutral-600 leading-relaxed">
-                Our office is located at 4991 E McKinley Ave Ste 118, Fresno, CA 93727 in the McLane borough, featuring wheelchair accessible parking.
-              </p>
-            </details>
-
-            <details class="bg-white rounded-2xl border border-neutral-200 p-6 group shadow-xs">
-              <summary class="font-bold text-neutral-900 cursor-pointer flex items-center justify-between">
-                How can I request a quote or contact you?
-                <UIcon name="i-lucide-chevron-down" class="w-5 h-5 text-neutral-500 transition-transform group-open:rotate-180" />
-              </summary>
-              <p class="mt-4 text-sm text-neutral-600 leading-relaxed">
-                You can call us directly at (559) 455-8880 or fill out the contact form on this page to prepare an email enquiry instantly.
-              </p>
-            </details>
           </div>
         </div>
       </section>
 
       <!-- Contact Section -->
-      <section id="contact" class="py-20 sm:py-28 bg-white border-t border-neutral-200">
+      <section id="contact" class="py-24 bg-white scroll-mt-24">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            <!-- Left Column: Info -->
-            <div class="lg:col-span-5 space-y-6">
-              <span class="text-xs font-semibold uppercase tracking-wider text-(--brand-ink)">Get In Touch</span>
-              <h2 class="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight">Contact Our Team</h2>
-              <p class="text-base text-neutral-600 leading-relaxed">
-                Reach out for quotes, project inquiries, or service consultations. We are ready to assist you.
+          <div class="lg:grid lg:grid-cols-2 lg:gap-20">
+            
+            <!-- Contact Text -->
+            <div class="mb-16 lg:mb-0">
+              <h2 class="text-sm font-bold text-(--brand) uppercase tracking-widest mb-4">Contact Us</h2>
+              <h3 class="text-4xl font-bold text-slate-900 mb-8 tracking-tight">Get Your Free Energy Efficiency Consultation.</h3>
+              <p class="text-lg text-slate-600 mb-10 leading-relaxed">
+                Interested in solar, new windows, or roofing? Fill out the form or give us a call. Our experts are ready to help you plan your next home upgrade.
               </p>
-              
-              <div class="space-y-4 pt-4">
-                <div class="flex items-start gap-4">
-                  <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shrink-0">
-                    <UIcon name="i-lucide-phone" class="w-5 h-5" />
+
+              <div class="space-y-8">
+                <div v-if="phone" class="flex items-center gap-6">
+                  <div class="size-14 rounded-2xl bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shadow-sm">
+                    <UIcon name="i-lucide-phone" class="size-7" />
                   </div>
                   <div>
-                    <h3 class="font-bold text-neutral-900">Phone</h3>
-                    <template v-if="b?.phone">
-                      <a :href="`tel:${b.phone}`" class="text-sm text-(--brand-ink) hover:underline font-semibold">{{ b.phone }}</a>
-                    </template>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Call Us</p>
+                    <a :href="`tel:${phone.replace(/\D/g, '')}`" class="text-2xl font-bold text-slate-900 hover:text-(--brand) transition-colors">{{ phone }}</a>
                   </div>
                 </div>
-
-                <div class="flex items-start gap-4">
-                  <div class="w-10 h-10 rounded-lg bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shrink-0">
-                    <UIcon name="i-lucide-map-pin" class="w-5 h-5" />
+                <div v-if="address" class="flex items-center gap-6">
+                  <div class="size-14 rounded-2xl bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shadow-sm">
+                    <UIcon name="i-lucide-map-pin" class="size-7" />
                   </div>
                   <div>
-                    <h3 class="font-bold text-neutral-900">Address</h3>
-                    <p class="text-sm text-neutral-600">{{ b?.address }}</p>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Location</p>
+                    <p class="text-xl font-bold text-slate-900">{{ address }}</p>
+                  </div>
+                </div>
+                <div v-if="email" class="flex items-center gap-6">
+                  <div class="size-14 rounded-2xl bg-(--brand-soft) text-(--brand-ink) flex items-center justify-center shadow-sm">
+                    <UIcon name="i-lucide-mail" class="size-7" />
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Email Us</p>
+                    <a :href="`mailto:${email}`" class="text-xl font-bold text-slate-900 hover:text-(--brand) transition-colors">{{ email }}</a>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Right Column: Form -->
-            <div class="lg:col-span-7 bg-neutral-50 p-8 sm:p-10 rounded-2xl border border-neutral-200 shadow-xs">
-              <h3 class="text-2xl font-bold text-neutral-900 mb-2">Send Us a Message</h3>
-              <p class="text-sm text-neutral-600 mb-6">Fill out the form below to prepare your message instantly.</p>
-
-              <form @submit.prevent="handleFormSubmit" class="space-y-6">
+            <!-- Contact Form -->
+            <div class="bg-white p-8 sm:p-12 rounded-[2.5rem] shadow-2xl border border-slate-100 relative">
+              <form @submit.prevent="handleContact" class="space-y-6">
                 <!-- Honeypot -->
-                <div class="hidden" aria-hidden="true">
-                  <label for="website">Website</label>
-                  <input type="text" id="website" v-model="formWebsite" tabindex="-1" autocomplete="off" />
-                </div>
+                <input v-model="contactForm.website" type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div class="space-y-2">
-                    <label for="name" class="block text-sm font-semibold text-neutral-900">Your Name <span class="text-red-500">*</span></label>
+                    <label for="name" class="text-sm font-bold text-slate-700">Your Name</label>
                     <input 
-                      type="text" 
+                      v-model="contactForm.name"
                       id="name" 
-                      v-model="formName" 
+                      type="text" 
                       required 
                       maxlength="100"
-                      autocomplete="name"
-                      class="w-full px-4 py-3 rounded-xl border border-neutral-300 bg-white text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-(--brand)"
                       placeholder="John Doe"
-                    />
+                      class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-(--brand) focus:border-(--brand) outline-hidden transition-all"
+                    >
                   </div>
                   <div class="space-y-2">
-                    <label for="email" class="block text-sm font-semibold text-neutral-900">Email Address <span class="text-red-500">*</span></label>
+                    <label for="email" class="text-sm font-bold text-slate-700">Email Address</label>
                     <input 
-                      type="email" 
+                      v-model="contactForm.email"
                       id="email" 
-                      v-model="formEmail" 
+                      type="email" 
                       required 
                       maxlength="254"
-                      autocomplete="email"
-                      class="w-full px-4 py-3 rounded-xl border border-neutral-300 bg-white text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-(--brand)"
                       placeholder="john@example.com"
-                    />
+                      class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-(--brand) focus:border-(--brand) outline-hidden transition-all"
+                    >
                   </div>
                 </div>
-
                 <div class="space-y-2">
-                  <label for="phone" class="block text-sm font-semibold text-neutral-900">Phone Number (Optional)</label>
+                  <label for="phone" class="text-sm font-bold text-slate-700">Phone Number (Optional)</label>
                   <input 
-                    type="tel" 
+                    v-model="contactForm.phone"
                     id="phone" 
-                    v-model="formPhone" 
+                    type="tel" 
                     maxlength="30"
-                    autocomplete="tel"
-                    class="w-full px-4 py-3 rounded-xl border border-neutral-300 bg-white text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-(--brand)"
-                    placeholder="(559) 000-0000"
-                  />
+                    placeholder="(555) 000-0000"
+                    class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-(--brand) focus:border-(--brand) outline-hidden transition-all"
+                  >
                 </div>
-
                 <div class="space-y-2">
-                  <label for="message" class="block text-sm font-semibold text-neutral-900">Message <span class="text-red-500">*</span></label>
+                  <label for="message" class="text-sm font-bold text-slate-700">Message</label>
                   <textarea 
+                    v-model="contactForm.message"
                     id="message" 
-                    v-model="formMessage" 
-                    required 
                     rows="4" 
+                    required 
                     maxlength="2000"
-                    class="w-full px-4 py-3 rounded-xl border border-neutral-300 bg-white text-neutral-900 focus:outline-hidden focus:ring-2 focus:ring-(--brand)"
-                    placeholder="Tell us about your project or inquiry..."
+                    placeholder="Tell us about your project..."
+                    class="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-(--brand) focus:border-(--brand) outline-hidden transition-all resize-none"
                   ></textarea>
                 </div>
 
-                <div class="space-y-4">
-                  <button 
-                    type="submit" 
-                    class="w-full flex items-center justify-center font-semibold text-base bg-(--brand) hover:bg-(--brand-dark) text-white py-4 rounded-xl transition-colors shadow-xs cursor-pointer"
-                  >
-                    Send Enquiry
-                  </button>
-                  <p class="text-xs text-neutral-500 text-center leading-relaxed">
-                    This form opens your email app with your message ready to send.
-                  </p>
-                </div>
+                <UButton 
+                  type="submit" 
+                  size="xl" 
+                  block
+                  :loading="contactStatus === 'sending'"
+                  :disabled="contactStatus === 'sending'"
+                  class="bg-(--brand) hover:bg-(--brand-dark) text-white font-bold py-5 rounded-2xl text-lg shadow-xl shadow-emerald-100 transition-all active:scale-[0.98]"
+                >
+                  Send Enquiry
+                </UButton>
 
-                <div v-if="formStatus === 'success'" aria-live="polite" class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm">
-                  Your email app should have opened. If it did not, contact us directly at our listed phone or address.
-                </div>
+                <p class="text-center text-xs text-slate-400 mt-4">
+                  This form will open your email application to send the message.
+                </p>
+
+                <Transition
+                  enter-active-class="transition duration-300 ease-out"
+                  enter-from-class="opacity-0 translate-y-4"
+                  enter-to-class="opacity-100 translate-y-0"
+                >
+                  <div v-if="contactStatus === 'success'" class="mt-6 p-4 bg-emerald-50 text-emerald-800 rounded-2xl border border-emerald-100 flex items-center gap-3">
+                    <UIcon name="i-lucide-check-circle-2" class="size-6 text-emerald-600 flex-shrink-0" />
+                    <p class="text-sm">
+                      Your email app should have opened. If not, contact us at <strong>{{ email || phone }}</strong>.
+                    </p>
+                  </div>
+                </Transition>
               </form>
             </div>
           </div>
@@ -889,53 +744,122 @@ const mapEmbedUrl = computed(() => {
     </main>
 
     <!-- Footer -->
-    <footer class="bg-neutral-900 text-neutral-400 py-16 border-t border-neutral-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-          <div class="space-y-4">
-            <span class="text-white font-bold text-lg tracking-tight">{{ b?.title }}</span>
-            <p class="text-sm text-neutral-400 max-w-sm leading-relaxed">
-              Professional window installation, heating contracting, and energy efficient solutions in {{ b?.complete_address?.city || 'Fresno' }}, CA.
+    <footer class="bg-slate-900 text-white pt-20 pb-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-16 border-b border-white/10">
+          
+          <div class="space-y-6">
+            <div class="flex items-center gap-2">
+              <div class="size-10 bg-(--brand) rounded-xl flex items-center justify-center text-white">
+                <UIcon name="i-lucide-leaf" class="size-6" />
+              </div>
+              <span class="text-xl font-bold tracking-tight">{{ businessName }}</span>
+            </div>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              Fresno's trusted experts in energy-efficient window installation, solar equipment, and heating solutions. Committed to comfort and savings.
             </p>
           </div>
-          <div class="space-y-4">
-            <h3 class="text-white font-semibold text-sm uppercase tracking-wider">Quick Links</h3>
-            <div class="flex flex-col space-y-2 text-sm">
-              <a href="#about" class="hover:text-white transition-colors">About</a>
-              <a href="#services" class="hover:text-white transition-colors">Services</a>
-              <a href="#hours" class="hover:text-white transition-colors">Hours</a>
-              <a href="#reviews" class="hover:text-white transition-colors">Reviews</a>
-              <a href="#contact" class="hover:text-white transition-colors">Contact</a>
-            </div>
+
+          <div>
+            <h4 class="text-sm font-bold uppercase tracking-widest mb-6">Quick Links</h4>
+            <ul class="space-y-4 text-slate-400 text-sm">
+              <li><a href="#" class="hover:text-white transition-colors">Home</a></li>
+              <li><a href="#about" class="hover:text-white transition-colors">About Us</a></li>
+              <li><a href="#services" class="hover:text-white transition-colors">Services</a></li>
+              <li><a href="#reviews" class="hover:text-white transition-colors">Reviews</a></li>
+              <li><a href="#contact" class="hover:text-white transition-colors">Contact</a></li>
+            </ul>
           </div>
-          <div class="space-y-4">
-            <h3 class="text-white font-semibold text-sm uppercase tracking-wider">Contact Info</h3>
-            <div class="space-y-2 text-sm">
-              <p>{{ b?.address }}</p>
-              <p v-if="b?.phone"><a :href="`tel:${b.phone}`" class="hover:text-white">{{ b.phone }}</a></p>
-            </div>
+
+          <div>
+            <h4 class="text-sm font-bold uppercase tracking-widest mb-6">Contact Info</h4>
+            <ul class="space-y-4 text-slate-400 text-sm">
+              <li v-if="address" class="flex gap-3">
+                <UIcon name="i-lucide-map-pin" class="flex-shrink-0 text-(--brand)" />
+                <span>{{ address }}</span>
+              </li>
+              <li v-if="phone" class="flex gap-3">
+                <UIcon name="i-lucide-phone" class="flex-shrink-0 text-(--brand)" />
+                <a :href="`tel:${phone.replace(/\D/g, '')}`" class="hover:text-white">{{ phone }}</a>
+              </li>
+              <li v-if="email" class="flex gap-3">
+                <UIcon name="i-lucide-mail" class="flex-shrink-0 text-(--brand)" />
+                <a :href="`mailto:${email}`" class="hover:text-white">{{ email }}</a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-bold uppercase tracking-widest mb-6">Hours</h4>
+            <ul class="space-y-3 text-slate-400 text-sm">
+              <li class="flex justify-between">
+                <span>Mon – Fri:</span>
+                <span>8:00 AM – 8:00 PM</span>
+              </li>
+              <li class="flex justify-between">
+                <span>Sat – Sun:</span>
+                <span>Closed</span>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div class="pt-8 border-t border-neutral-800 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500">
-          <p>© {{ new Date().getFullYear() }} {{ b?.title }}. All rights reserved.</p>
-          <p class="mt-4 sm:mt-0">Professional Contracting Services</p>
+        <div class="pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500 font-medium">
+          <p>© {{ new Date().getFullYear() }} {{ businessName }}. All rights reserved.</p>
+          <div v-if="googleMapsUrl" class="flex gap-6">
+            <a :href="googleMapsUrl" target="_blank" class="hover:text-white">Directions</a>
+            <a v-if="phone" :href="`tel:${phone.replace(/\D/g, '')}`" class="hover:text-white">Call Us</a>
+          </div>
         </div>
       </div>
     </footer>
 
     <!-- Mobile Sticky Action Bar -->
-    <div class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-neutral-200 p-4 pb-[env(safe-area-inset-bottom)] shadow-lg flex items-center gap-3">
-      <template v-if="b?.phone">
-        <a :href="`tel:${b.phone}`" class="flex-1 flex items-center justify-center gap-2 font-semibold text-sm bg-neutral-100 hover:bg-neutral-200 text-neutral-900 py-3 rounded-xl transition-colors">
-          <UIcon name="i-lucide-phone" class="w-4 h-4 text-(--brand)" />
+    <div class="md:hidden fixed bottom-6 left-4 right-4 z-40">
+      <div class="bg-white/90 backdrop-blur-xl border border-slate-100 rounded-3xl shadow-2xl p-4 flex gap-4">
+        <UButton
+          v-if="phone"
+          :to="`tel:${phone.replace(/\D/g, '')}`"
+          size="xl"
+          class="flex-1 bg-(--brand) hover:bg-(--brand-dark) text-white font-bold rounded-2xl py-4"
+        >
+          <UIcon name="i-lucide-phone" class="mr-2" />
           Call Now
-        </a>
-      </template>
-      <a href="#contact" class="flex-1 flex items-center justify-center gap-2 font-semibold text-sm bg-(--brand) hover:bg-(--brand-dark) text-white py-3 rounded-xl transition-colors shadow-xs">
-        <UIcon name="i-lucide-mail" class="w-4 h-4" />
-        Get Quote
-      </a>
+        </UButton>
+        <UButton
+          v-if="googleMapsUrl"
+          :to="googleMapsUrl"
+          target="_blank"
+          variant="outline"
+          size="xl"
+          class="flex-1 border-slate-200 text-slate-700 bg-white font-bold rounded-2xl py-4"
+        >
+          <UIcon name="i-lucide-map" class="mr-2" />
+          Directions
+        </UButton>
+      </div>
     </div>
   </div>
 </template>
+
+<style>
+/* Custom animations and smooth behavior */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out forwards;
+}
+
+/* Ensure brand color utilities work with Tailwind v4 */
+.bg-brand { background-color: var(--brand); }
+.text-brand { color: var(--brand); }
+.border-brand { border-color: var(--brand); }
+
+/* Hide scrollbar for cleaner look if needed */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+</style>
